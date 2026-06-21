@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Contact {
+  id         String     @id @default(cuid())
+  name       String
+  email      String?
+  phone      String?
+  address    String?
+  city       String?
+  province   String?    @default("ON")
+  postalCode String?
+  type       String     @default("lead")
+  source     String?
+  notes      String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  jobs       Job[]
+  activities Activity[]
+}
+
+model Job {
+  id             String          @id @default(cuid())
+  jobNumber      String          @unique
+  contactId      String
+  contact        Contact         @relation(fields: [contactId], references: [id])
+  type           String
+  status         String          @default("new")
+  priority       String          @default("normal")
+  serviceAddress String
+  serviceCity    String?
+  description    String?
+  estimatedCost  Float?
+  actualCost     Float?
+  startDate      DateTime?
+  endDate        DateTime?
+  assignedTo     String?
+  notes          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  insuranceClaim InsuranceClaim?
+  activities     Activity[]
+}
+
+model InsuranceClaim {
+  id               String   @id @default(cuid())
+  jobId            String   @unique
+  job              Job      @relation(fields: [jobId], references: [id])
+  claimNumber      String?
+  policyNumber     String?
+  insuranceCompany String?
+  adjusterName     String?
+  adjusterPhone    String?
+  adjusterEmail    String?
+  status           String   @default("pending")
+  coverageAmount   Float?
+  deductible       Float?
+  notes            String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  contactId   String?
+  contact     Contact? @relation(fields: [contactId], references: [id])
+  jobId       String?
+  job         Job?     @relation(fields: [jobId], references: [id])
+  type        String
+  description String
+  createdAt   DateTime @default(now())
+}
